@@ -1,0 +1,86 @@
+
+/* Main Layout */
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.chat-container {
+    height: calc(100vh - 100px);
+    min-height: 400px;
+}
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.chat-tab-content {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+}
+
+.tab-pane {
+    height: 100%;
+}
+
+
+/* Online Users */
+
+.user-list {
+    overflow-y: auto;
+}
+
+
+/* Chat Messages */
+
+.chat-messages {
+    height: calc(100vh - 250px);
+    overflow-y: auto;
+    padding-bottom: 100px;
+}
+
+
+/* Fixed Message Form */
+
+.bottom-container {
+    position: fixed;
+    bottom: 30px;
+    left: 0;
+    width: 100%;
+    padding: 0 15px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
+
+.bottom-container form {
+    max-width: 100%;
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 767px) {
+
+    body {
+        overflow-y: auto;
+    }
+
+    .chat-container {
+        height: 75vh;
+        min-height: 450px;
+    }
+
+    .bottom-container {
+        bottom: 15px;
+        padding: 0 10px;
+    }
+
+    .chat-messages {
+        height: calc(75vh - 150px);
+    }
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>ChatRoom</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./CSS/chatStyle.css" />
+  </head>
+
+  <body class="bg-light">
+    <div class="container-fluid py-3">
+      <!-- Welcome Header -->
+      <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+        <h5 id="welcome-user" class="mb-0"></h5>
+
+        <button
+          type="button"
+          id="signout-btn"
+          class="btn btn-outline-danger btn-sm"
+        >
+          Sign Out
+        </button>
+      </div>
+
+      <div class="row g-3 chat-container">
+        <!-- Online Users Sidebar -->
+        <div class="col-md-3">
+          <div class="card h-100">
+            <div class="card-header fw-bold">Users</div>
+
+<div class="p-2">
+    <input
+        type="text"
+        id="user-search-input"
+        class="form-control"
+        placeholder="Search by username..."
+        autocomplete="off"
+    />
+</div>
+
+<ul
+    id="search-results"
+    class="list-group list-group-flush"
+></ul>
+
+<hr class="my-1">
+
+<div class="px-3 py-2 fw-bold small">
+    Incoming Requests
+</div>
+
+<ul
+    id="contact-requests"
+    class="list-group list-group-flush"
+></ul>
+
+<hr class="my-1">
+
+<div class="px-3 py-2 fw-bold small">
+    Online Users
+</div>
+
+<ul
+    id="online-users"
+    class="list-group list-group-flush user-list"
+></ul>
+          </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="col-md-9">
+          <div class="card chat-panel h-100">
+            <!-- Chat Navigation Tabs -->
+            <ul class="nav nav-tabs card-header" id="chat-tabs">
+              <li class="nav-item">
+                <button
+                  class="nav-link active"
+                  id="public-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#public-chat"
+                  type="button"
+                >
+                  Public Chat
+                </button>
+              </li>
+
+              <li class="nav-item" id="private-tab-item">
+                <button
+                  class="nav-link"
+                  id="private-tab-button"
+                  data-bs-toggle="tab"
+                  data-bs-target="#private-chat"
+                  type="button"
+                >
+                  Private Chat
+                </button>
+              </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content chat-tab-content">
+              <!-- Public Chat -->
+              <div class="tab-pane fade show active" id="public-chat">
+                <div id="messages" class="card-body chat-messages"></div>
+
+                <!-- Fixed Public Message Form -->
+                <div class="bottom-container">
+                  <form id="message-form" class="d-flex gap-2">
+                    <input
+                      type="text"
+                      id="message-input"
+                      class="form-control"
+                      placeholder="Type a public message..."
+                      autocomplete="off"
+                      required
+                    />
+
+                    <button type="submit" class="btn btn-primary">Send</button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Private Chat -->
+              <div class="tab-pane fade" id="private-chat">
+                <div class="card-header fw-bold" id="private-chat-header">
+                  Start chatting...
+                </div>
+
+                <div
+                  id="private-messages"
+                  class="card-body chat-messages"
+                ></div>
+
+
+                
+
+                <!-- Fixed Private Message Form -->
+                <div class="bottom-container">
+
+                    <!-- Media upload progress -->
+<div id="upload-progress-container" class="mb-2 d-none">
+
+    <div class="d-flex justify-content-between mb-1">
+        <small id="upload-status">Uploading...</small>
+        <small id="upload-percentage">0%</small>
+    </div>
+
+    <div class="progress" style="height: 8px;">
+        <div
+            id="upload-progress-bar"
+            class="progress-bar progress-bar-striped progress-bar-animated"
+            role="progressbar"
+            style="width: 0%"
+            aria-valuenow="0"
+            aria-valuemin="0"
+            aria-valuemax="100">
+        </div>
+    </div>
+
+</div>
+                  <form id="private-message-form" class="d-flex gap-2">
+                    <input
+                      type="text"
+                      id="private-message-input"
+                      class="form-control"
+                      placeholder="Start Chatting"
+                      autocomplete="off"
+                      disabled
+                    />
+
+                    <!-- Media file input -->
+                    <input
+                      type="file"
+                      id="media-input"
+                      accept="image/*,video/*"
+                      hidden
+                    />
+
+                    <!-- Attachment button -->
+                    <button
+                      type="button"
+                      id="media-upload-btn"
+                      class="btn btn-outline-secondary"
+                      disabled
+                    >
+                      <i class="bi bi-paperclip"></i>
+                    </button>
+
+                    <button
+                      type="submit"
+                      id="private-send-btn"
+                      class="btn btn-primary"
+                      disabled
+                    >
+                      Send
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Application JS -->
+    <script type="module" src="Frontend/chat.js"></script>
+  </body>
+</html>
