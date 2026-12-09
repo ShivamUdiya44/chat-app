@@ -3,6 +3,7 @@ const ContactRequest = require('../models/contactRequest');
 const User = require('../models/user');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { getSocketIds } = require('../sockets/users');
 
 // Handle user signup
 async function handleUserSignup(req, res) {
@@ -224,11 +225,12 @@ async function handleSendContactRequest(req, res) {
         }
 
         const existingRequest = await ContactRequest.findOne({
-            $or: [
-                { senderId, receiverId },
-                { senderId: receiverId, receiverId: senderId }
-            ]
-        });
+    $or: [
+        { senderId, receiverId },
+        { senderId: receiverId, receiverId: senderId }
+    ],
+    status: { $in: ['pending', 'accepted'] }
+});
 
         if (existingRequest) {
             return res.status(409).json({
@@ -240,6 +242,14 @@ async function handleSendContactRequest(req, res) {
             senderId,
             receiverId
         });
+
+        const io = req.app.get('io');
+
+const receiverSocketIds = getSocketIds(receiverId);
+
+receiverSocketIds.forEach(socketId => {
+    io.to(socketId).emit('new contact request');
+});
 
         return res.status(201).json({
             message: 'Contact request sent successfully',
@@ -304,6 +314,20 @@ async function handleRespondToContactRequest(req, res) {
 
         request.status = action;
         await request.save();
+
+        if (action === 'accepted') {
+
+    const io = req.app.get('io');
+
+    const senderSocketIds = getSocketIds(
+        request.senderId.toString()
+    );
+
+    senderSocketIds.forEach(socketId => {
+        io.to(socketId).emit('contact request accepted');
+    });
+
+}
 
         return res.status(200).json({
             message: `Contact request ${action} successfully`

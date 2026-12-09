@@ -217,7 +217,6 @@ contactRequests.appendChild(li);
     }
 }
 
-// Load accepted contacts
 // Load accepted contact IDs (background only)
 async function loadContacts() {
     try {
@@ -572,13 +571,20 @@ export async function initializeUsers() {
     displayOnlineUsers(onlineUserList);
 });
 
-    socket.on('user joined', (username) => {
-        showNotification(`${username} joined the chat.`);
-    });
+socket.on('new contact request', async () => {
+    await loadContactRequests();
+    showNotification('You received a new contact request.');
+});
 
-    socket.on('user left', (username) => {
-        showNotification(`${username} left the chat.`);
-    });
+socket.on('contact request accepted', async () => {
+
+    await loadContacts();
+
+    displayOnlineUsers(onlineUserList);
+
+    showNotification('Your contact request was accepted!');
+
+});
 
     // Receive new private messages
     socket.on('private message', (data) => {
