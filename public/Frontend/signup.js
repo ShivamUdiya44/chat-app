@@ -1,3 +1,4 @@
+import { enablePasswordToggles } from './password.js';
 
 const signupForm = document.getElementById('signup-form');
 const signupMessage = document.getElementById('signup-message');
@@ -14,14 +15,14 @@ signupForm.addEventListener('submit', async (e) => {
     // Check password length
     if (password.length < 8) {
         signupMessage.textContent = 'Password must be at least 8 characters long.';
-        signupMessage.className = 'text-danger mb-3';
+        signupMessage.className = 'form-message is-error';
         return;
     }
 
     // Check whether passwords match
     if (password !== confirmPassword) {
         signupMessage.textContent = 'Passwords do not match.';
-        signupMessage.className = 'text-danger mb-3';
+        signupMessage.className = 'form-message is-error';
         return;
     }
 
@@ -47,7 +48,7 @@ signupForm.addEventListener('submit', async (e) => {
         }
 
         signupMessage.textContent = data.message;
-        signupMessage.className = 'text-success mb-3';
+        signupMessage.className = 'form-message is-success';
 
         signupForm.reset();
 
@@ -57,6 +58,8 @@ signupForm.addEventListener('submit', async (e) => {
 
     } catch (error) {
         signupMessage.textContent = error.message;
-        signupMessage.className = 'text-danger mb-3';
+        signupMessage.className = 'form-message is-error';
     }
 });
+
+enablePasswordToggles();

@@ -12,6 +12,7 @@ ChatRoom is a full-stack real-time chat application built using Node.js, Express
 - **Contact Requests:** Search for users, send contact requests, and accept or reject incoming requests.
 - **Access Control:** Private conversations are restricted to accepted contacts.
 - **Unread Message Notifications:** Track unread private messages.
+- **Read Receipts:** Show whether each private message has been sent or seen.
 - **Media Sharing:** Send images and videos using Cloudinary.
 - **Message Persistence:** Store chat messages and user data in MongoDB.
 - **Timestamps:** Display message timestamps.
@@ -22,7 +23,7 @@ ChatRoom is a full-stack real-time chat application built using Node.js, Express
 - HTML
 - CSS
 - JavaScript
-- Bootstrap
+- Bootstrap Icons
 
 ### Backend
 - Node.js
@@ -125,7 +126,7 @@ http://localhost:8000
 
 - MongoDB must be accessible using the configured connection string.
 - Cloudinary credentials are required for media uploads.
-- Private messaging is available between accepted contacts who are currently online.
+- Private messaging is available between accepted contacts. Messages sent to an offline contact are saved and shown as unread when they next sign in.
 - Never commit your `.env` file or expose your credentials publicly.
 
 ## Author

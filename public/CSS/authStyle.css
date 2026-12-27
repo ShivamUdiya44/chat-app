@@ -1,13 +1,101 @@
+/* Sign in and sign up */
 
-body {
-    background-color: #f4f6f9;
+.auth {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 24px 20px 48px;
 }
 
-.card {
-    border: none;
-    border-radius: 12px;
+.auth-main {
+    width: 100%;
+    max-width: 400px;
+    margin: auto 0;
 }
 
-.form-control {
-    padding: 10px;
+.auth .wordmark {
+    margin-bottom: 40px;
+}
+
+.auth h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.auth-intro {
+    margin: 8px 0 28px;
+    color: var(--text-muted);
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--field-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.field input:focus-visible {
+    outline-offset: 0;
+}
+
+.field-hint {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 52px;
+}
+
+.password-wrap .icon-btn {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+}
+
+.form-message {
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.form-message.is-error {
+    color: var(--danger);
+}
+
+.form-message.is-success {
+    color: var(--success);
+}
+
+.auth .btn {
+    width: 100%;
+    min-height: 46px;
+}
+
+.auth-switch {
+    margin-top: 24px;
+    color: var(--text-muted);
 }

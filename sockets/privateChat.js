@@ -15,7 +15,43 @@ async function areContacts(userId1, userId2) {
     return !!contact;
 }
 
+// Media must be an image or video hosted on Cloudinary
+function isValidMedia(media) {
+    return !!media &&
+        typeof media === 'object' &&
+        typeof media.url === 'string' &&
+        media.url.startsWith('https://res.cloudinary.com/') &&
+        ['image', 'video'].includes(media.resourceType);
+}
+
 function handlePrivateChat(io, socket, users) {
+
+    // Mark text and media from a sender as read, and let the sender know
+    async function markMessagesRead(senderId) {
+        // The cutoff keeps messages sent during the update from showing as seen
+        const readAt = new Date();
+        const unread = {
+            senderId,
+            receiverId: socket.userId,
+            read: { $ne: true },
+            createdAt: { $lte: readAt }
+        };
+        const update = { $set: { read: true } };
+
+        const results = await Promise.all([
+            PrivateMessage.updateMany(unread, update),
+            MediaMessage.updateMany(unread, update)
+        ]);
+
+        if (!results.some((result) => result.modifiedCount > 0)) return;
+
+        users.getSocketIds(senderId).forEach((socketId) => {
+            io.to(socketId).emit('messages read', {
+                readerId: socket.userId,
+                readAt
+            });
+        });
+    }
 
     // Send unread message counts to the current user
 async function sendUnreadCounts(
@@ -98,11 +134,6 @@ sendUnreadCounts();
         if (typeof receiverId !== 'string') return;
         if (!socket.userId) return;
 
-        // Verify receiver is online
-        if (!users.isUserOnline(receiverId)) {
-            socket.emit('private history error', 'User is offline');
-            return;
-        }
 
         // Prevent messaging yourself
         if (receiverId === socket.userId) return;
@@ -119,33 +150,7 @@ if (!(await areContacts(socket.userId, receiverId))) {
 }
 
             // Mark received messages from this user as read
-await PrivateMessage.updateMany(
-    {
-        senderId: receiverId,
-        receiverId: socket.userId,
-        $or: [
-            { read: false },
-            { read: { $exists: false } }
-        ]
-    },
-    {
-        $set: { read: true }
-    }
-);
-
-await MediaMessage.updateMany(
-    {
-        senderId: receiverId,
-        receiverId: socket.userId,
-        $or: [
-            { read: false },
-            { read: { $exists: false } }
-        ]
-    },
-    {
-        $set: { read: true }
-    }
-);
+await markMessagesRead(receiverId);
 
 // Refresh unread counts across all of the user's active sockets
 await sendUnreadCounts(
@@ -210,19 +215,7 @@ if (!(await areContacts(socket.userId, senderId))) {
     return;
 }
 
-        await PrivateMessage.updateMany(
-            {
-                senderId: senderId,
-                receiverId: socket.userId,
-                $or: [
-                    { read: false },
-                    { read: { $exists: false } }
-                ]
-            },
-            {
-                $set: { read: true }
-            }
-        );
+        await markMessagesRead(senderId);
 
         // Refresh unread counts across all active sockets
         await sendUnreadCounts(
@@ -251,11 +244,6 @@ if (!(await areContacts(socket.userId, senderId))) {
         if (!trimmedMessage || trimmedMessage.length > 1000) return;
         if (!socket.userId) return;
 
-        // Verify receiver is online
-        if (!users.isUserOnline(receiverId)) {
-            socket.emit('private message error', 'User is offline');
-            return;
-        }
 
         if (receiverId === socket.userId) return;
 
@@ -310,15 +298,13 @@ socket.on('private media message', async (data) => {
     const { receiverId, media } = data;
 
     if (typeof receiverId !== 'string') return;
-    if (!media || typeof media !== 'object') return;
+    if (!isValidMedia(media)) {
+        socket.emit('private message error', 'That file could not be sent.');
+        return;
+    }
 
     if (!socket.userId) return;
 
-    // Verify receiver is online
-    if (!users.isUserOnline(receiverId)) {
-        socket.emit('private message error', 'User is offline');
-        return;
-    }
 
     if (receiverId === socket.userId) return;
 

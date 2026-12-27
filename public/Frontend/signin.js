@@ -1,3 +1,5 @@
+import { enablePasswordToggles } from './password.js';
+
 const signinForm = document.getElementById('signin-form');
 
 const emailInput = document.getElementById('email');
@@ -32,22 +34,24 @@ signinForm.addEventListener('submit', async (event) => {
     if (response.ok) {
 
     signinMessage.textContent = result.message;
-    signinMessage.className = 'text-success mb-3';
+    signinMessage.className = 'form-message is-success';
 
     window.location.href = '/chat.html';
 
 } else {
 
     signinMessage.textContent = result.message;
-    signinMessage.className = 'text-danger mb-3';
+    signinMessage.className = 'form-message is-error';
 
 }
 
 } catch (error) {
     
     signinMessage.textContent = 'Unable to connect to the server. Please try again.';
-signinMessage.className = 'text-danger mb-3';
+signinMessage.className = 'form-message is-error';
 
 }
 
 });
+
+enablePasswordToggles();
